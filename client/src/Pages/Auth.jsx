@@ -1,38 +1,59 @@
+
 import React from "react";
-import { motion } from "motion/react"; // or "framer-motion"
+import { motion } from "motion/react";
 import { BsRobot } from "react-icons/bs";
 import { IoSparkles } from "react-icons/io5";
 import { FcGoogle } from "react-icons/fc";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../utils/firebase";
 import { ServerUrl } from "../App";
-import axios from "axios"
+import axios from "axios";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
+import { useNavigate } from "react-router-dom";
+
 function Auth({ isModel = false }) {
-  const dispatch = useDispatch()
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const handleGoogleAuth = async () => {
-  try {
-    const response = await signInWithPopup(auth, provider);
-    const user = response.user;
-    const name = user.displayName;
-    const email = user.email;
-    const result = await axios.post(
-      `${ServerUrl}/api/auth/google`,
-      {
-        name,
-        email,
-      },
-      {
-        withCredentials: true,
+    try {
+      const response = await signInWithPopup(auth, provider);
+
+      const user = response.user;
+
+      const result = await axios.post(
+        `${ServerUrl}/api/auth/google`,
+        {
+          name: user.displayName,
+          email: user.email,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (result.data.success && result.data.user) {
+
+        // Update Redux with user object
+        dispatch(setUserData(result.data.user));
+
+        // Navigate only for standalone login
+        if (!isModel) {
+          navigate("/", { replace: true });
+        }
       }
-    );
-    dispatch(setUserData(result.data))
-  } catch (error) {
-    console.error("Auth Error:", error);
-    dispatch(setUserData(null))
-  }
-};
+
+    } catch (error) {
+      console.error(
+        "Auth Error:",
+        error.response?.data || error.message
+      );
+
+      dispatch(setUserData(null));
+    }
+  };
 
   return (
     <div
@@ -56,7 +77,10 @@ function Auth({ isModel = false }) {
           <div className="bg-black text-white p-2 rounded-lg">
             <BsRobot size={18} />
           </div>
-          <h2 className="font-semibold text-lg">InterviewIQ.AI</h2>
+
+          <h2 className="font-semibold text-lg">
+            InterviewIQ.AI
+          </h2>
         </div>
 
         <h1 className="text-2xl md:text-3xl font-semibold text-center leading-snug mb-4">
