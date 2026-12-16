@@ -9,7 +9,7 @@ import InterviewHistory from './Pages/InterviewHistory'
 import { setUserData } from "./redux/userSlice";
 import InterviewReport from './Pages/InterviewReport'
 import Pricing from "./Pages/Pricing";
-export const ServerUrl = "http://localhost:8000";
+export const ServerUrl = "https://interviewiq-535k.onrender.com";
 
 const App = () => {
   const dispatch = useDispatch();
