@@ -29,8 +29,8 @@ export const googleAuth = async (req, res) => {
         // Save token in cookie
         res.cookie("token", token, {
             httpOnly: true,
-            secure: false,          // keep false for localhost
-            sameSite: "lax",        // use lax during development
+            secure: true,          // keep false for localhost
+            sameSite: "none",        // use lax during development
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
 
